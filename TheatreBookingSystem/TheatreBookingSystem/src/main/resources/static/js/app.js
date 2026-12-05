@@ -8,7 +8,6 @@
     const $ = (sel, root = document) => root.querySelector(sel);
     const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
     const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
-    const SUGGESTED_MOVIES = ['Inception', 'Interstellar', 'Oppenheimer', 'Dune: Part Two', 'The Dark Knight'];
 
     const state = {
         hall: { rowLabels: 'ABCDEFGH'.split(''), seatsPerRow: 10, aisleAfter: 5, maxSeatsPerBooking: 10, defaultUnitPrice: 200 },
@@ -130,11 +129,11 @@
         const check = (el, valid, msg) => { if (valid) setValid(el); else { setInvalid(el, msg); ok = false; } };
 
         const name = els.customer.value.trim();
-        check(els.customer, name.length >= 2 && name.length <= 100 && /^[\p{L}][\p{L} .'-]*$/u.test(name),
-            'Enter a valid name (2-100 letters; spaces . \' - allowed)');
+        check(els.customer, name.length >= 2 && name.length <= 100 && /^[A-Za-z]+$/.test(name),
+            'Enter a valid name (2-100 letters, A-Z or a-z only)');
 
         const movie = els.movie.value.trim();
-        check(els.movie, movie.length > 0 && movie.length <= 100, 'Movie name is required (max 100 characters)');
+        check(els.movie, movie !== '', 'Select a movie');
 
         const date = els.date.value;
         let dateMsg = '';
@@ -154,7 +153,7 @@
         const priceText = els.price.value.trim();
         const price = parseFloat(priceText);
         check(els.price, /^\d+(\.\d{1,2})?$/.test(priceText) && price > 0 && price <= 99999999.99,
-            'Enter a price greater than 0 (max 2 decimals)');
+            'Select a ticket price');
 
         const n = state.selected.size;
         if (n < 1) {
@@ -412,20 +411,13 @@
         } catch (err) { /* the bookings table already reports connection problems */ }
     }
 
-    async function loadMovies() {
-        let names = [];
-        try { names = await request(API + '/movies'); } catch (err) { /* fall back to suggestions */ }
-        const all = Array.from(new Set(names.concat(SUGGESTED_MOVIES)));
-        $('#movieList').innerHTML = all.map(n => '<option value="' + esc(n) + '"></option>').join('');
-    }
-
     async function loadHall() {
         try {
             const h = await request(API + '/hall');
             state.hall = Object.assign(state.hall, h);
         } catch (err) { /* keep defaults */ }
         els.hallMax.textContent = state.hall.maxSeatsPerBooking;
-        if (!state.editingId) els.price.value = state.hall.defaultUnitPrice;
+        if (!state.editingId) setPrice(state.hall.defaultUnitPrice);
     }
 
     /* ───────────────────────── booking form ───────────────────────── */
@@ -450,20 +442,24 @@
         els.seatsFeedback.classList.add('d-none');
         state.selected.clear();
         state.editingId = null;
-        els.price.value = state.hall.defaultUnitPrice;
+        setPrice(state.hall.defaultUnitPrice);
         setFormMode(false);
         refreshAvailability();
     }
 
-    function ensureTimeOption(value) {
+    /** Selects a value in a drop-down, adding it first if an older booking uses one that is not listed. */
+    function selectValue(select, value) {
         if (!value) return;
-        const exists = $$('option', els.time).some(o => o.value === value || o.textContent === value);
-        if (!exists) {
+        const text = String(value);
+        if (!$$('option', select).some(o => o.value === text)) {
             const opt = document.createElement('option');
-            opt.textContent = value;
-            els.time.appendChild(opt);
+            opt.textContent = text;
+            select.appendChild(opt);
         }
+        select.value = text;
     }
+
+    function setPrice(value) { selectValue(els.price, Number(value)); }
 
     function startEdit(id) {
         const b = state.bookings.find(x => x.bookingId === id);
@@ -472,11 +468,10 @@
         hideFormAlert();
         state.editingId = id;
         els.customer.value = b.customerName;
-        els.movie.value = b.movieName;
+        selectValue(els.movie, b.movieName);
         els.date.value = b.showDate;
-        ensureTimeOption(b.showTime);
-        els.time.value = b.showTime;
-        els.price.value = b.unitPrice != null ? b.unitPrice : state.hall.defaultUnitPrice;
+        selectValue(els.time, b.showTime);
+        setPrice(b.unitPrice != null ? b.unitPrice : state.hall.defaultUnitPrice);
         state.selected = new Set(b.seatNumbers || []);
         els.editId.textContent = id;
         setFormMode(true);
@@ -513,7 +508,7 @@
                 ? 'Booking #' + saved.bookingId + ' updated.'
                 : 'Booking #' + saved.bookingId + ' confirmed - ' + money.format(saved.totalAmount) + '.');
             resetForm();
-            await Promise.all([loadBookings(), loadSummary(), loadMovies()]);
+            await Promise.all([loadBookings(), loadSummary()]);
         } catch (err) {
             const details = [];
             Object.keys(err.fieldErrors || {}).forEach(field => {
@@ -651,7 +646,17 @@
             el.addEventListener('input', () => { el.classList.remove('is-invalid'); scheduleAvailability(); });
             el.addEventListener('change', scheduleAvailability);
         });
-        els.customer.addEventListener('input', () => els.customer.classList.remove('is-invalid'));
+        // Customer name: letters only (A-Z, a-z). Block anything else before it appears.
+        els.customer.addEventListener('beforeinput', e => {
+            const text = e.data != null ? e.data : (e.dataTransfer ? e.dataTransfer.getData('text') : '');
+            if (text && /[^A-Za-z]/.test(text)) e.preventDefault();
+        });
+        // Fallback for mobile keyboards and autofill, where 'beforeinput' cannot be cancelled.
+        els.customer.addEventListener('input', () => {
+            const clean = els.customer.value.replace(/[^A-Za-z]/g, '');
+            if (clean !== els.customer.value) els.customer.value = clean;
+            els.customer.classList.remove('is-invalid');
+        });
         els.price.addEventListener('input', () => { els.price.classList.remove('is-invalid'); updateSummary(); });
 
         // Reports
@@ -673,6 +678,6 @@
         buildSeatMap();
         enableHallMotion();
         updateSummary();
-        await Promise.all([loadBookings(), loadSummary(), loadMovies()]);
+        await Promise.all([loadBookings(), loadSummary()]);
     });
 })();

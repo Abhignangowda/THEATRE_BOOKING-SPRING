@@ -33,12 +33,12 @@ public class DataLoader implements CommandLineRunner {
         }
         LocalDate today = LocalDate.now();
         repository.saveAll(Arrays.asList(
-                booking("Aarav Sharma", "Interstellar", today.plusDays(1), "06:30 PM", "D4,D5,D6", "250.00"),
-                booking("Diya Nair", "Inception", today.plusDays(1), "09:15 PM", "F7,F8", "220.00"),
-                booking("Rohan Das", "Interstellar", today.plusDays(1), "06:30 PM", "E5,E6", "250.00"),
-                booking("Sneha Hegde", "Oppenheimer", today.plusDays(2), "01:30 PM", "B3,B4,B5,B6", "300.00"),
-                booking("Aarav Sharma", "Dune: Part Two", today.plusDays(3), "04:45 PM", "G1,G2", "200.00"),
-                booking("Meera Iyer", "Inception", today.plusDays(2), "10:00 AM", "C9", "150.00")));
+                booking("Aarav", "Doomsday", today.plusDays(1), "06:30 PM", "D4,D5,D6", "250.00"),
+                booking("Diya", "Inception", today.plusDays(1), "09:15 PM", "F7,F8", "200.00"),
+                booking("Rohan", "Doomsday", today.plusDays(1), "06:30 PM", "E5,E6", "250.00"),
+                booking("Sneha", "777 Charlie", today.plusDays(2), "01:30 PM", "B3,B4,B5,B6", "300.00"),
+                booking("Aarav", "Thare Zameen Par", today.plusDays(3), "04:45 PM", "G1,G2", "200.00"),
+                booking("Meera", "Inception", today.plusDays(2), "10:00 AM", "C9", "150.00")));
         log.info("Seeded {} demo bookings", repository.count());
     }
 

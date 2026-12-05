@@ -75,15 +75,19 @@
                         <div class="mb-3">
                             <label for="customerName" class="form-label">Customer name</label>
                             <input type="text" class="form-control" id="customerName" maxlength="100"
-                                   placeholder="e.g. Aarav Sharma" autocomplete="off" required>
+                                   placeholder="Letters only, e.g. Aarav" autocomplete="off" required>
                             <div class="invalid-feedback"></div>
                         </div>
 
                         <div class="mb-3">
                             <label for="movieName" class="form-label">Movie</label>
-                            <input type="text" class="form-control" id="movieName" maxlength="100" list="movieList"
-                                   placeholder="Type or pick a movie" autocomplete="off" required>
-                            <datalist id="movieList"></datalist>
+                            <select class="form-select" id="movieName" required>
+                                <option value="">Select movie</option>
+                                <option>Doomsday</option>
+                                <option>Inception</option>
+                                <option>777 Charlie</option>
+                                <option>Thare Zameen Par</option>
+                            </select>
                             <div class="invalid-feedback"></div>
                         </div>
 
@@ -111,7 +115,12 @@
                             <label for="unitPrice" class="form-label">Ticket price</label>
                             <div class="input-group has-validation">
                                 <span class="input-group-text">₹</span>
-                                <input type="number" class="form-control" id="unitPrice" min="0.01" step="0.01" value="200" required>
+                                <select class="form-select" id="unitPrice" required>
+                                    <option value="150">150</option>
+                                    <option value="200" selected>200</option>
+                                    <option value="250">250</option>
+                                    <option value="300">300</option>
+                                </select>
                                 <span class="input-group-text">per seat</span>
                                 <div class="invalid-feedback"></div>
                             </div>
@@ -243,8 +252,14 @@
                     <div class="tab-pane fade" id="tabMovie" role="tabpanel">
                         <form id="repMovieForm" class="row g-2 align-items-start" novalidate>
                             <div class="col-sm-6 col-md-4">
-                                <input type="text" class="form-control" id="repMovie" list="movieList" placeholder="Movie name" aria-label="Movie name" required>
-                                <div class="invalid-feedback">Enter a movie name.</div>
+                                <select class="form-select" id="repMovie" aria-label="Movie name" required>
+                                    <option value="">Select movie</option>
+                                    <option>Doomsday</option>
+                                    <option>Inception</option>
+                                    <option>777 Charlie</option>
+                                    <option>Thare Zameen Par</option>
+                                </select>
+                                <div class="invalid-feedback">Select a movie.</div>
                             </div>
                             <div class="col-auto"><button class="btn btn-brand" type="submit"><i class="bi bi-search me-1"></i>Run report</button></div>
                         </form>
