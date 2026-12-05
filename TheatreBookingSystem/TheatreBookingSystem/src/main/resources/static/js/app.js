@@ -647,14 +647,33 @@
             el.addEventListener('change', scheduleAvailability);
         });
         // Customer name: letters only (A-Z, a-z). Block anything else before it appears.
+        // Some phone keyboards turn a double space into ". " by first deleting one character.
+        // The space never got in, so that would delete a letter: remember it and put it back.
+        let lastDelete = null;
+        const undoKeyboardDelete = text => {
+            if (lastDelete && /^[. ]+$/.test(text) && Date.now() - lastDelete.time < 100) {
+                els.customer.value = lastDelete.value;
+            }
+            lastDelete = null;
+        };
         els.customer.addEventListener('beforeinput', e => {
+            if (e.inputType.startsWith('delete')) {
+                lastDelete = { value: els.customer.value, time: Date.now() };
+                return;
+            }
             const text = e.data != null ? e.data : (e.dataTransfer ? e.dataTransfer.getData('text') : '');
-            if (text && /[^A-Za-z]/.test(text)) e.preventDefault();
+            if (text && /[^A-Za-z]/.test(text)) {
+                e.preventDefault();
+                undoKeyboardDelete(text);
+            }
         });
         // Fallback for mobile keyboards and autofill, where 'beforeinput' cannot be cancelled.
         els.customer.addEventListener('input', () => {
-            const clean = els.customer.value.replace(/[^A-Za-z]/g, '');
-            if (clean !== els.customer.value) els.customer.value = clean;
+            const bad = els.customer.value.match(/[^A-Za-z]/g);
+            if (bad) {
+                els.customer.value = els.customer.value.replace(/[^A-Za-z]/g, '');
+                undoKeyboardDelete(bad.join(''));
+            }
             els.customer.classList.remove('is-invalid');
         });
         els.price.addEventListener('input', () => { els.price.classList.remove('is-invalid'); updateSummary(); });
