@@ -98,6 +98,40 @@ Ticket price options: **150, 200, 250 and 300** (rupees per seat).
 
 To run the automated tests use `mvn test`.
 
+## Project Structure
+
+```
+THEATRE_BOOKING-SPRING/
+├── README.md
+├── .gitignore
+├── screenshots/                         # UI screenshots used in this README
+└── TheatreBookingSystem/
+    └── TheatreBookingSystem/
+        ├── pom.xml                      # Maven dependencies and build
+        ├── database/
+        │   └── schema.sql               # MySQL table script (optional)
+        └── src/
+            ├── main/
+            │   ├── java/com/theatre/
+            │   │   ├── TheatreBookingApplication.java   # Application entry point
+            │   │   ├── controller/      # REST endpoints
+            │   │   ├── service/         # Business rules and validation
+            │   │   ├── repository/      # Database access (Spring Data JPA)
+            │   │   ├── entity/          # Database table mapping
+            │   │   ├── dto/             # Request and response objects
+            │   │   ├── mapper/          # Entity <-> DTO conversion
+            │   │   ├── exception/       # Custom errors and global handler
+            │   │   ├── config/          # App configuration and demo data
+            │   │   └── util/            # Show time helper
+            │   └── resources/
+            │       ├── application.properties           # Settings (uses environment variables)
+            │       └── static/                          # Frontend
+            │           ├── index.html
+            │           ├── css/style.css
+            │           └── js/app.js
+            └── test/                    # Unit and integration tests
+```
+
 ## API Endpoints
 
 Base path: `/api/v1/theatre-bookings`
