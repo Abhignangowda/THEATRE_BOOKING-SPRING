@@ -7,6 +7,7 @@
     const API = '/api/v1/theatre-bookings';
     const $ = (sel, root = document) => root.querySelector(sel);
     const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+    const MAX_NAME_SPACES = 2;
     const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
 
     const state = {
@@ -129,8 +130,9 @@
         const check = (el, valid, msg) => { if (valid) setValid(el); else { setInvalid(el, msg); ok = false; } };
 
         const name = els.customer.value.trim();
-        check(els.customer, name.length >= 2 && name.length <= 100 && /^[A-Za-z]+$/.test(name),
-            'Enter a valid name (2-100 letters, A-Z or a-z only)');
+        check(els.customer, name.length >= 2 && name.length <= 100 && /^[A-Za-z][A-Za-z ]*$/.test(name) &&
+            (name.match(/ /g) || []).length <= MAX_NAME_SPACES,
+            'Enter a valid name (letters A-Z / a-z, up to ' + MAX_NAME_SPACES + ' spaces, not at the start)');
 
         const movie = els.movie.value.trim();
         check(els.movie, movie !== '', 'Select a movie');
@@ -646,33 +648,44 @@
             el.addEventListener('input', () => { el.classList.remove('is-invalid'); scheduleAvailability(); });
             el.addEventListener('change', scheduleAvailability);
         });
-        // Customer name: letters only (A-Z, a-z). Block anything else before it appears.
+        // Customer name: letters and spaces only. No space at the start, at most 2 spaces in total.
+        const cleanName = v => {
+            let spaces = 0;
+            return v.replace(/[^A-Za-z ]/g, '').replace(/^ +/, '').replace(/ /g, () => (++spaces <= MAX_NAME_SPACES ? ' ' : ''));
+        };
         // Some phone keyboards turn a double space into ". " by first deleting one character.
-        // The space never got in, so that would delete a letter: remember it and put it back.
+        // That insert is blocked below, so put the deleted character back and add the space instead.
         let lastDelete = null;
         const undoKeyboardDelete = text => {
             if (lastDelete && /^[. ]+$/.test(text) && Date.now() - lastDelete.time < 100) {
-                els.customer.value = lastDelete.value;
+                els.customer.value = cleanName(lastDelete.value + ' ');
             }
             lastDelete = null;
         };
         els.customer.addEventListener('beforeinput', e => {
             if (e.inputType.startsWith('delete')) {
-                lastDelete = { value: els.customer.value, time: Date.now() };
+                // Only a single-character backspace can be the keyboard's double-space trick.
+                const collapsed = els.customer.selectionStart === els.customer.selectionEnd;
+                lastDelete = collapsed && e.inputType === 'deleteContentBackward'
+                    ? { value: els.customer.value, time: Date.now() } : null;
                 return;
             }
             const text = e.data != null ? e.data : (e.dataTransfer ? e.dataTransfer.getData('text') : '');
-            if (text && /[^A-Za-z]/.test(text)) {
+            if (!text) return;
+            const input = els.customer;
+            const next = input.value.slice(0, input.selectionStart) + text + input.value.slice(input.selectionEnd);
+            if (cleanName(next) !== next) {
                 e.preventDefault();
                 undoKeyboardDelete(text);
             }
         });
         // Fallback for mobile keyboards and autofill, where 'beforeinput' cannot be cancelled.
         els.customer.addEventListener('input', () => {
-            const bad = els.customer.value.match(/[^A-Za-z]/g);
-            if (bad) {
-                els.customer.value = els.customer.value.replace(/[^A-Za-z]/g, '');
-                undoKeyboardDelete(bad.join(''));
+            const clean = cleanName(els.customer.value);
+            if (clean !== els.customer.value) {
+                const bad = els.customer.value;
+                els.customer.value = clean;
+                undoKeyboardDelete(bad.replace(/[A-Za-z]/g, ''));
             }
             els.customer.classList.remove('is-invalid');
         });
