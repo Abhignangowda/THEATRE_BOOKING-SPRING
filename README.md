@@ -178,6 +178,10 @@ https://theatrebooking-spring-production.up.railway.app
 ### movies list
 <img width="526" height="607" alt="Screenshot 2026-12-09 at 9 23 10 AM" src="https://github.com/user-attachments/assets/161302bc-6b77-4ece-b469-7e56b06f8af6" />
 
+### validatoins
+<img width="515" height="709" alt="Screenshot 2026-12-09 at 9 34 14 AM" src="https://github.com/user-attachments/assets/62f77e08-7a26-46ea-ba4d-beb72b2d7237" />
+
+
 
 
 ## Author
