@@ -169,15 +169,14 @@ https://theatrebooking-spring-production.up.railway.app
 
 <img width="1920" height="1080" alt="Report Details" src="https://github.com/user-attachments/assets/1fc34f71-6fbd-450b-837c-eb5f23a4b2bf" />
 
-<!--
-  ADD MORE SCREENSHOTS BELOW THIS LINE.
-  Put the image files inside the screenshots/ folder, then add them like this:
+### Delete cation
+<img width="1456" height="786" alt="Screenshot 2026-12-09 at 9 24 20 AM" src="https://github.com/user-attachments/assets/b424eb89-66a9-4319-b87d-ed8eccbf0c6a" />
 
-  ### Home Page
+### Seat editing
+<img width="525" height="618" alt="Screenshot 2026-12-09 at 9 23 22 AM" src="https://github.com/user-attachments/assets/cb88713f-e4c2-46dc-9fd5-80187739b18f" />
 
-  ![Home Page](screenshots/01_Home_Page.png)
--->
-
+### movies list
+<img width="526" height="607" alt="Screenshot 2026-12-09 at 9 23 10 AM" src="https://github.com/user-attachments/assets/161302bc-6b77-4ece-b469-7e56b06f8af6" />
 
 
 
